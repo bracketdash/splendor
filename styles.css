@@ -28,7 +28,7 @@
 .gem.g0 { border-radius: 50%; box-shadow: inset 0 0 0 1px #a89f8a; }
 .gem.g1 { border-radius: 22%; }
 .gem.g2 { clip-path: polygon(50% 0, 97% 25%, 97% 75%, 50% 100%, 3% 75%, 3% 25%); }
-.gem.g3 { clip-path: polygon(4% 0, 96% 0, 96% 66%, 50% 100%, 4% 66%); padding-bottom: 8%; }
+.gem.g3 { clip-path: polygon(4% 0, 96% 0, 96% 66%, 50% 100%, 4% 66%); padding-bottom: calc(var(--size) * 0.1); }
 .gem.g4 { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
 .gem.g5 { border-radius: 50%; box-shadow: inset 0 0 0 2px #a87708; }
 
