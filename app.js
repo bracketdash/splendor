@@ -30,6 +30,9 @@ function shown(minnie) {
   return { state: { ...state, b: G.bankFor(state.p), w: 0, q: 0 }, player };
 }
 
+/** Is the board being edited still the way it was? Then Done just goes back to the game, even one that's over. */
+const asItWas = (minnie) => JSON.stringify(minnie.editing.state) === JSON.stringify(current(minnie).state);
+
 const listOf = (words) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
 const gemWords = (t) => listOf(GEMS.filter((i) => t[i]).map((i) => (t[i] > 1 ? `${t[i]} ${G.COLOR_NAMES[i]}` : G.COLOR_NAMES[i])));
 const points = (n) => `${n} point${n === 1 ? "" : "s"}`;
@@ -182,7 +185,7 @@ function render(minnie) {
   turnEl.textContent = `Player ${G.other(player)}'s turn instead`;
   turnEl.disabled = aiTurn || over || dealing;
   editEl.textContent = editing ? "Done" : "Edit board";
-  editEl.disabled = editing ? !!G.problemWith(state, player) : aiTurn;
+  editEl.disabled = editing ? !asItWas(minnie) && !!G.problemWith(state, player) : aiTurn;
   editEl.classList.toggle("ps-btn--primary", editing);
 }
 
@@ -286,7 +289,7 @@ function pickerHtml(state, { at, place, player, level }, { editing, dealing }) {
 
 function hintText(minnie, state, player, { editing, over, dealing, aiTurn }) {
   if (editing) {
-    const wrong = G.problemWith(state, player);
+    const wrong = !asItWas(minnie) && G.problemWith(state, player);
     if (wrong.why === "gems") return `There are only ${wrong.color === G.GOLD ? 5 : 4} ${G.COLOR_NAMES[wrong.color]} in a game for two.`;
     if (wrong.why === "many") return `Player ${wrong.player} has more than ten gems.`;
     if (wrong.why === "over") return "Someone has 15 points and the round is done, so that game would be over.";
@@ -549,8 +552,10 @@ function tapPlayer(minnie, who, el) {
 /** Keep the edited table as a new step, so Undo brings back the old one. */
 function stopEditing(minnie) {
   const { state, player } = minnie.editing;
-  if (G.problemWith(state, player)) return;
+  const wrong = G.problemWith(state, player);
+  if (wrong && !asItWas(minnie)) return;
   picker = null;
+  if (wrong) return void minnie.cancelEditing();
   if (JSON.stringify(state) === JSON.stringify(current(minnie).state) && player === current(minnie).player) minnie.cancelEditing();
   else minnie.stopEditing(G.stateFor(state));
 }
