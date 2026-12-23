@@ -1,0 +1,259 @@
+/* Splendor Helper: only what's particular to this app.
+   The frame, controls and the turn line come from Playset (playset.css). */
+
+/* ---------- gems ---------- */
+
+/* A gem, with a number on it. Each color has a shape too, so nobody has to tell them apart by color. */
+.gem {
+  --size: 20px;
+  align-items: center;
+  background: var(--gem);
+  color: var(--on);
+  display: inline-flex;
+  flex: none;
+  font: 700 calc(var(--size) * 0.62) / 1 var(--ps-font);
+  font-variant-numeric: tabular-nums;
+  height: var(--size);
+  justify-content: center;
+  width: var(--size);
+}
+
+.g0 { --gem: #fbf6ea; --on: #2c2a24; }
+.g1 { --gem: #2c69ad; --on: #fff; }
+.g2 { --gem: #2b7a43; --on: #fff; }
+.g3 { --gem: #b5372f; --on: #fff; }
+.g4 { --gem: light-dark(#2d3239, #57616d); --on: #fff; }
+.g5 { --gem: #e3ae2a; --on: #332503; }
+
+.gem.g0 { border-radius: 50%; box-shadow: inset 0 0 0 1px #a89f8a; }
+.gem.g1 { border-radius: 22%; }
+.gem.g2 { clip-path: polygon(50% 0, 97% 25%, 97% 75%, 50% 100%, 3% 75%, 3% 25%); }
+.gem.g3 { clip-path: polygon(4% 0, 96% 0, 96% 66%, 50% 100%, 4% 66%); padding-bottom: 8%; }
+.gem.g4 { clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+.gem.g5 { border-radius: 50%; box-shadow: inset 0 0 0 2px #a87708; }
+
+/* ---------- cards ---------- */
+
+.card {
+  background: color-mix(in srgb, var(--gem) 26%, var(--ps-surface));
+  border: 1px solid color-mix(in srgb, var(--gem) 55%, var(--ps-line-strong));
+  border-radius: 8px;
+  color: var(--ps-ink);
+  display: flex;
+  flex-direction: column;
+  height: 70px;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 4px;
+  position: relative;
+  text-align: left;
+  width: 100%;
+}
+
+.card > .top { align-items: center; display: flex; height: 22px; justify-content: space-between; }
+.card > .top > b { font-size: 19px; line-height: 1; padding-left: 2px; }
+.card > .cost { align-content: end; display: flex; flex-wrap: wrap; gap: 1px 2px; height: 39px; }
+.card > .cost > .gem { --size: 19px; }
+/* Four prices go two by two, clear of the gem at the top. */
+.card > .cost:has(> :nth-child(4)) { max-width: 42px; }
+.card:disabled { cursor: default; opacity: 1; }
+
+.card.none { background: none; border: 1px dashed var(--ps-line-strong); }
+.card.gap { border: 2px dashed var(--ps-accent); }
+.card.deck {
+  align-items: center;
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-line-strong);
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.card.deck > b { font-size: var(--ps-text-md); letter-spacing: 1px; line-height: 1; }
+.card.deck > small { color: var(--ps-muted); font-size: 11px; line-height: 1.1; }
+
+/* One the player to move could buy now. */
+.card.can::after {
+  background: var(--ps-ok, #2b7a43);
+  border-radius: 4px;
+  bottom: -3px;
+  content: "";
+  height: 5px;
+  left: 25%;
+  position: absolute;
+  right: 25%;
+}
+
+.is-suggested { box-shadow: 0 0 0 2px var(--ps-bg), 0 0 0 4px var(--ps-accent); }
+.is-picked { box-shadow: 0 0 0 3px var(--ps-accent); }
+.card:focus-visible,
+.pile:focus-visible,
+.count:focus-visible,
+.noble:focus-visible { outline: 3px solid var(--ps-accent); outline-offset: 2px; z-index: 3; }
+
+.market {
+  display: grid;
+  gap: 7px 6px;
+  grid-template-columns: 44px repeat(4, minmax(0, 72px));
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+/* ---------- nobles and the bank ---------- */
+
+.nobles { display: flex; gap: 8px; justify-content: center; margin: 7px 0; min-height: 34px; }
+.noble {
+  align-items: center;
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-line-strong);
+  border-radius: 8px;
+  color: var(--ps-ink);
+  display: flex;
+  gap: 2px;
+  height: 34px;
+  min-width: 78px;
+  justify-content: center;
+  padding: 0 6px;
+}
+.noble > b { font-size: 16px; margin-right: 3px; }
+.noble:disabled { cursor: default; opacity: 1; }
+.noble.gap { border: 2px dashed var(--ps-accent); }
+
+.bank { display: flex; gap: 8px; justify-content: center; margin: 9px 0 4px; touch-action: manipulation; }
+.pile { border-radius: 10px; height: 46px; padding: 3px; position: relative; width: 46px; }
+.pile .gem { --size: 40px; font-size: 20px; }
+.pile:disabled { cursor: default; opacity: 1; }
+.pile.empty .gem { opacity: 0.3; }
+.pile > small {
+  background: var(--ps-accent);
+  border-radius: 9px;
+  color: var(--ps-on-accent, #fff);
+  font: 700 12px/1 var(--ps-font);
+  padding: 3px 5px;
+  position: absolute;
+  right: -5px;
+  top: -4px;
+}
+
+/* ---------- a player ---------- */
+
+.player {
+  background: var(--ps-surface-2);
+  border: 1px solid var(--ps-line);
+  border-radius: var(--ps-radius);
+  margin: 0 auto;
+  max-width: 360px;
+  padding: 5px 8px 7px;
+}
+.player.is-turn { border-color: var(--ps-accent); box-shadow: 0 0 0 1px var(--ps-accent); }
+.player > header { align-items: baseline; display: flex; gap: 8px; min-height: 26px; }
+.player h2 { flex: none; font-size: var(--ps-text-md); margin: 0; }
+.player .did { color: var(--ps-muted); flex: 1; font-size: var(--ps-text-xs); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player .score { flex: none; font-variant-numeric: tabular-nums; }
+.player .score b { font-size: var(--ps-text-lg); }
+.player .score input { min-height: 0; padding: 1px 6px; text-align: right; width: 62px; }
+
+.has { display: flex; gap: 5px; justify-content: space-between; }
+.counts { display: grid; gap: 4px; grid-template-columns: repeat(6, 30px); }
+.count { align-items: center; background: none; border-radius: 6px; color: var(--ps-ink); display: flex; height: 26px; justify-content: center; width: 30px; }
+.count:disabled { cursor: default; opacity: 1; }
+.count .gem { --size: 25px; }
+.count.zero { opacity: 0.32; }
+/* Cards bought: a little card of their color. */
+.count.owned { background: var(--gem); border: 1px solid color-mix(in srgb, var(--gem) 60%, #777); border-radius: 4px; color: var(--on); font: 700 14px/1 var(--ps-font); }
+.count.last { box-shadow: 0 0 0 2px var(--ps-surface-2), 0 0 0 4px #f0b400; }
+.count.giving { box-shadow: 0 0 0 2px var(--ps-surface-2), 0 0 0 4px var(--ps-accent); }
+
+.held { display: flex; gap: 4px; }
+.held .card { border-radius: 5px; height: 56px; padding: 2px; width: 38px; }
+.held .card > .top { height: 16px; }
+.held .card > .top > b { font-size: 14px; }
+.held .card > .top > .gem { --size: 14px; }
+.held .card > .cost { gap: 1px; height: 33px; }
+.held .card > .cost > .gem { --size: 15px; }
+.held .card.hidden { align-items: center; justify-content: center; text-align: center; }
+.held .card.last { box-shadow: 0 0 0 2px #f0b400; }
+.held .card.is-suggested { box-shadow: 0 0 0 1px var(--ps-surface-2), 0 0 0 3px var(--ps-accent); }
+
+.player.editing { border-color: var(--ps-accent); border-style: dashed; }
+
+/* On a big screen the players sit beside the cards (app.js moves them). */
+.beside:not(:empty) { display: grid; gap: var(--ps-space-3); margin-bottom: var(--ps-space-5, 24px); }
+.beside .player { width: 100%; }
+
+/* ---------- what's being done, under the bank ---------- */
+
+.action { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; min-height: 52px; padding: 4px 0; }
+.action > .ps-label { margin: 0; }
+.action .price { align-items: center; display: inline-flex; gap: 3px; }
+.action button { min-height: 40px; }
+.action .gem { --size: 24px; }
+
+.picker { max-width: 360px; width: 100%; }
+.picker > p { font-size: var(--ps-text-sm); margin: 0 0 6px; text-align: center; }
+.picker .ps-segmented { display: flex; margin: 0 auto 8px; width: fit-content; }
+.picker .ps-segmented button { min-width: 48px; }
+.picker .choices { display: grid; gap: 7px 6px; grid-template-columns: repeat(4, minmax(0, 72px)); justify-content: center; margin-bottom: 8px; }
+.picker .choices.wide { grid-template-columns: repeat(3, auto); }
+
+.picker .choices > p { color: var(--ps-muted); grid-column: 1 / -1; margin: 0; }
+
+.deal { margin-bottom: var(--ps-space-4); text-align: center; }
+.deal .ps-segmented { margin: 0 auto; }
+
+#hint { margin-bottom: var(--ps-space-4); min-height: 2lh; }
+
+/* ---------- things on the move (app.js adds these) ---------- */
+
+.table { position: relative; }
+.layer { height: 0; inset: 0 0 auto 0; pointer-events: none; position: absolute; z-index: 20; }
+.layer > * { left: 0; position: absolute; top: 0; }
+.layer > .gem { --size: 32px; }
+.layer > .card { box-shadow: 0 3px 10px rgb(0 0 0 / 0.35); width: 72px; }
+
+@media (max-width: 359px) {
+  .market { gap: 6px 4px; grid-template-columns: 38px repeat(4, minmax(0, 1fr)); }
+  .card > .cost > .gem { --size: 17px; }
+  .bank { gap: 3px; }
+  .player { padding-inline: 5px; }
+  .counts { gap: 2px; grid-template-columns: repeat(6, 26px); }
+  .count { width: 26px; }
+  .count .gem { --size: 23px; }
+  .held { gap: 2px; }
+  .held .card { width: 35px; }
+  .held .card > .cost > .gem { --size: 14px; }
+}
+
+/* ---------- the turn line ---------- */
+
+/* On a phone the control bar comes after everything else, so there's an Undo up here too. */
+.turn-line {
+  align-items: center;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  margin-bottom: var(--ps-space-3);
+}
+
+.turn-line > .ps-turn {
+  grid-column: 2;
+  margin: 0;
+}
+
+.turn-line > button {
+  justify-self: end;
+}
+
+.turn-line svg {
+  fill: none;
+  height: 20px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  width: 20px;
+}
+
+@media (min-width: 960px) {
+  .turn-line > button {
+    display: none;
+  }
+}

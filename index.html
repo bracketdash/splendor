@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Splendor Helper</title>
+    <meta name="description" content="Play Splendor for two, or follow a real game, and see the best gems to take or card to buy: MinnieMax looks ahead to find it, or plays either side." />
+    <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@^1.3/playset.css" />
+    <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <a class="ps-home egg" href="https://bracketdash.github.io/hatchlings/" aria-label="All Hatchlings" title="All Hatchlings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.8c4.4 0 7.8 6.3 7.8 11.6a7.8 7.8 0 0 1-15.6 0C4.2 8.1 7.6 1.8 12 1.8z" /><path d="M4.4 11.8l3.4 2.7 2.7-3.3 3 3.3 2.7-3.3 3.4 2.6" /></svg>
+        </a>
+        <h1>Splendor Helper</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Splendor</h2>
+            <p>Collect gems to buy cards. Cards save you gems on later ones, and the bigger ones bring points. This helper is for two players.</p>
+            <h3>Your turn</h3>
+            <p>Do one of these:</p>
+            <ul>
+              <li><b>Take gems:</b> three of different colors, or two of one color if the bank has four of it. You can't end a turn with more than ten, so give some back if you do.</li>
+              <li><b>Buy a card</b> for the gems along its bottom. Every card you own takes one gem of its color off the price, for good. Gold counts as any color.</li>
+              <li><b>Reserve a card</b> to buy later, and take a gold if there is one. You can hold three. You can also reserve the top card of a deck.</li>
+            </ul>
+            <h3>Nobles</h3>
+            <p>The tiles at the top. When you own the cards one asks for, it comes to you at the end of your turn, for 3 points. Only one comes each turn.</p>
+            <h3>Winning</h3>
+            <p>Once someone has 15 points, finish the round so both players have had as many turns. The most points wins. If that's level, it's whoever bought fewer cards.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>Pick a card or two worth points, and collect for those.</li>
+              <li>Look for cheap cards in the colors your nobles want.</li>
+              <li>Watch what the other player is saving for. Reserving it costs you a turn, but can cost them more.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes table">
+        <div class="ps-pane">
+          <div class="turn-line">
+            <p class="ps-turn" id="status" aria-live="polite"></p>
+            <button type="button" class="ps-btn--icon" id="undo" aria-label="Undo move" title="Undo move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4" /><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3" /></svg></button>
+          </div>
+          <section class="player" id="player2" aria-labelledby="p2"></section>
+          <div class="nobles" id="nobles" role="group" aria-label="Nobles"></div>
+          <div class="market" id="market" role="group" aria-label="Cards"></div>
+          <div class="bank" id="bank" role="group" aria-label="The bank"></div>
+          <div class="action" id="action"></div>
+          <section class="player" id="player1" aria-labelledby="p1"></section>
+          <p class="ps-hint ps-hint--board" id="hint"></p>
+        </div>
+        <div class="ps-pane tools">
+          <div class="beside" id="beside"></div>
+          <div class="deal">
+            <span class="ps-label" id="deal-label">New cards</span>
+            <div class="ps-segmented" role="group" aria-labelledby="deal-label" id="deal">
+              <button type="button" data-deal="random">At random</button>
+              <button type="button" data-deal="pick">I'll pick them</button>
+            </div>
+          </div>
+          <div class="ps-row">
+            <button type="button" id="switch-turn"></button>
+            <button type="button" id="edit">Edit board</button>
+          </div>
+          <div class="minniemax"></div>
+        </div>
+        <div class="layer" id="layer" aria-hidden="true"></div>
+      </div>
+      <div class="ps-container app-foot">
+        <section class="built-with" aria-labelledby="built-with">
+          <h2 id="built-with">Built with</h2>
+          <div class="plugs">
+            <a class="plug" href="https://bracketdash.github.io/playset/">
+              <img src="https://bracketdash.github.io/hatchlings/images/playset.svg" alt="" width="56" height="56" loading="lazy" />
+              <span><b>Playset</b> The UI kit this helper wears: phone-first controls, light and dark, and a help window, from one stylesheet.</span>
+            </a>
+            <a class="plug" href="https://bracketdash.github.io/minnie-max/">
+              <img src="https://bracketdash.github.io/hatchlings/images/minniemax.webp" alt="" width="56" height="56" loading="lazy" />
+              <span><b>MinnieMax</b> The look-ahead engine behind this helper: it suggests the best move, or plays either side.</span>
+            </a>
+          </div>
+        </section>
+        <footer class="ps-footer">
+          <p>This is open source. <a href="https://github.com/bracketdash/splendor">See it on GitHub</a></p>
+        </footer>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.3/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/minnie-max@^7.2/minnie-max.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/minnie-max@^7.2/minnie-max-controls.js"></script>
+    <script src="splendor.js"></script>
+    <script src="https://bracketdash.github.io/hatchlings/speed.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
