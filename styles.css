@@ -126,7 +126,7 @@
 .pile > small {
   background: var(--ps-accent);
   border-radius: 9px;
-  color: var(--ps-on-accent, #fff);
+  color: var(--ps-accent-text);
   font: 700 12px/1 var(--ps-font);
   padding: 3px 5px;
   position: absolute;
