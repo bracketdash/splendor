@@ -3,7 +3,8 @@
   "private": true,
   "description": "Play Splendor for two, or follow a real game, and see the best gems to take or card to buy: MinnieMax looks ahead to find it, or plays either side.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
   },
   "devDependencies": {
     "minnie-max": "^7.2.0"
