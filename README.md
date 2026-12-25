@@ -1,4 +1,4 @@
-# Splendor Helper
+# Splendor Trainer
 
 1. Go here: https://bracketdash.github.io/splendor/
 2. See the best move: the gems to take or the card to buy or reserve have a blue ring, and the line under the table says what to do. To make a move, tap gems in the bank and then Take, or tap a card and then Buy or Reserve. A green bar under a card means you can buy it now. If you'd have more than ten gems, it asks which to give back.
