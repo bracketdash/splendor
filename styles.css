@@ -222,38 +222,3 @@
   .held .card { width: 35px; }
   .held .card > .cost > .gem { --size: 14px; }
 }
-
-/* ---------- the turn line ---------- */
-
-/* On a phone the control bar comes after everything else, so there's an Undo up here too. */
-.turn-line {
-  align-items: center;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  margin-bottom: var(--ps-space-3);
-}
-
-.turn-line > .ps-turn {
-  grid-column: 2;
-  margin: 0;
-}
-
-.turn-line > button {
-  justify-self: end;
-}
-
-.turn-line svg {
-  fill: none;
-  height: 20px;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-  width: 20px;
-}
-
-@media (min-width: 960px) {
-  .turn-line > button {
-    display: none;
-  }
-}

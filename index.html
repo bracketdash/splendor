@@ -6,9 +6,9 @@
     <title>Splendor Trainer</title>
     <meta name="description" content="Play Splendor for two, or follow a real game, and see the best gems to take or card to buy: MinnieMax looks ahead to find it, or plays either side." />
     <link rel="icon" href="https://bracketdash.github.io/hatchlings/images/egg.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@^1.3/playset.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@^1.6/playset.css" />
     <link rel="stylesheet" href="https://bracketdash.github.io/hatchlings/plugs.css" />
-    <link rel="stylesheet" href="styles.css?v=2a568113" />
+    <link rel="stylesheet" href="styles.css?v=27b564a3" />
     <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
     <meta name="theme-color" content="#28343f" />
   </head>
@@ -41,14 +41,15 @@
               <li>Watch what the other player is saving for. Reserving it costs you a turn, but can cost them more.</li>
             </ul>
           </ps-help>
+          <ps-speed-toggle></ps-speed-toggle>
           <ps-theme-toggle></ps-theme-toggle>
         </div>
       </header>
       <div class="ps-container ps-panes table">
         <div class="ps-pane">
-          <div class="turn-line">
+          <div class="ps-turn-line">
             <p class="ps-turn" id="status" aria-live="polite"></p>
-            <button type="button" class="ps-btn--icon" id="undo" aria-label="Undo move" title="Undo move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4" /><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3" /></svg></button>
+            <button type="button" class="ps-btn--icon ps-narrow-only" id="undo" aria-label="Undo move" title="Undo move"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4" /><path d="M4 9h10a5.5 5.5 0 0 1 0 11h-3" /></svg></button>
           </div>
           <section class="player" id="player2" aria-labelledby="p2"></section>
           <div class="nobles" id="nobles" role="group" aria-label="Nobles"></div>
@@ -94,11 +95,10 @@
         </footer>
       </div>
     </main>
-    <script src="https://cdn.jsdelivr.net/npm/playset@^1.3/playset.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/minnie-max@^7.2/minnie-max.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/minnie-max@^7.2/minnie-max-controls.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@^1.6/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/minnie-max@^7.3/minnie-max.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/minnie-max@^7.3/minnie-max-controls.js"></script>
     <script src="splendor.js?v=8a279e1d"></script>
-    <script src="https://bracketdash.github.io/hatchlings/speed.js"></script>
-    <script src="app.js?v=99e2b682"></script>
+    <script src="app.js?v=1c2c8293"></script>
   </body>
 </html>

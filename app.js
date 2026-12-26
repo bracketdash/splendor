@@ -8,6 +8,7 @@ const statusEl = $("status"), hintEl = $("hint"), dealEl = $("deal"), undoEl = d
 const turnEl = $("switch-turn"), editEl = $("edit");
 const playerEls = { 1: $("player1"), 2: $("player2") };
 
+let tools = null;    // the buttons beside the board
 let scores = null;     // every move with its score, best first, for the table shown
 let doing = null;      // what's being put together: { k: "take", t }, { k: "card", c }, or { k: "give", move, b }
 let picker = null;     // a card or noble being looked up: { at: "m" | "o" | "r", place, player, level }
@@ -30,8 +31,6 @@ function shown(minnie) {
   return { state: { ...state, b: G.bankFor(state.p), w: 0, q: 0 }, player };
 }
 
-/** Is the board being edited still the way it was? Then Done just goes back to the game, even one that's over. */
-const asItWas = (minnie) => JSON.stringify(minnie.editing.state) === JSON.stringify(current(minnie).state);
 
 const listOf = (words) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
 const gemWords = (t) => listOf(GEMS.filter((i) => t[i]).map((i) => (t[i] > 1 ? `${t[i]} ${G.COLOR_NAMES[i]}` : G.COLOR_NAMES[i])));
@@ -181,12 +180,7 @@ function render(minnie) {
   else statusEl.textContent = dealing ? "New cards" : `Player ${player}'s turn`;
   hintEl.textContent = hintText(minnie, state, player, { editing, over, dealing, aiTurn });
   dealEl.querySelectorAll("button").forEach((el) => el.setAttribute("aria-pressed", String(el.dataset.deal === choosing)));
-  undoEl.disabled = !minnie.canUndo();
-  turnEl.textContent = `Player ${G.other(player)}'s turn instead`;
-  turnEl.disabled = aiTurn || over || dealing;
-  editEl.textContent = editing ? "Done" : "Edit board";
-  editEl.disabled = editing ? !asItWas(minnie) && !!G.problemWith(state, player) : aiTurn;
-  editEl.classList.toggle("ps-btn--primary", editing);
+  tools?.show();
 }
 
 function drawPlayer(minnie, state, who, { player, live, editing, over, dealing, last, marks }) {
@@ -289,7 +283,7 @@ function pickerHtml(state, { at, place, player, level }, { editing, dealing }) {
 
 function hintText(minnie, state, player, { editing, over, dealing, aiTurn }) {
   if (editing) {
-    const wrong = !asItWas(minnie) && G.problemWith(state, player);
+    const wrong = minnie.isEdited && G.problemWith(state, player);
     if (wrong.why === "gems") return `There are only ${wrong.color === G.GOLD ? 5 : 4} ${G.COLOR_NAMES[wrong.color]} in a game for two.`;
     if (wrong.why === "many") return `Player ${wrong.player} has more than ten gems.`;
     if (wrong.why === "over") return "Someone has 15 points and the round is done, so that game would be over.";
@@ -316,25 +310,10 @@ function hintText(minnie, state, player, { editing, over, dealing, aiTurn }) {
 
 /* ---------- showing a move happen ---------- */
 
-/** How many times normal speed to play: the switch in the header (speed.js, shared by all the apps). */
-const rate = () => window.AnimationSpeed?.rate() ?? 1;
-const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let seen = null;   // the last step drawn, so only a new move is animated
-let moving = [];   // the animations running now
+// The board is up to date before anything moves, so motion.stop() just leaves it as it is.
+const motion = Playset.motion({ onStop: () => layerEl.textContent = "" });
 
-function run(el, frames, options) {
-  const a = el.animate(frames, { fill: "backwards", ...options });
-  a.playbackRate = rate();
-  moving.push(a);
-  return a;
-}
-
-/** Stop what's playing: the table is up to date already, so it's just drawn as it is. */
-function stopMoving() {
-  moving.forEach((a) => a.cancel());
-  moving = [];
-  layerEl.textContent = "";
-}
 
 const middle = (el) => { const b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: b.width }; };
 
@@ -343,7 +322,7 @@ function fly(html, from, to, { delay = 0, duration = 460, shrink = 1 } = {}) {
   layerEl.insertAdjacentHTML("beforeend", html);
   const el = layerEl.lastElementChild, box = layerEl.getBoundingClientRect(), zoom = box.width / layerEl.offsetWidth; // Playset makes everything bigger on a big screen
   const at = ({ x, y }) => `translate(${(x - box.left) / zoom - el.offsetWidth / 2}px, ${(y - box.top) / zoom - el.offsetHeight / 2}px)`;
-  const a = run(el, [{ transform: at(from), opacity: 1 }, { transform: `${at(to)} scale(${shrink})`, opacity: 1 }], { delay, duration, easing: "ease-in-out", fill: "both" });
+  const a = motion.run(el, [{ transform: at(from), opacity: 1 }, { transform: `${at(to)} scale(${shrink})`, opacity: 1 }], { delay, duration, easing: "ease-in-out", fill: "both" });
   a.onfinish = a.oncancel = () => el.remove();
 }
 
@@ -385,17 +364,14 @@ function animate(minnie, before) {
 function turnUp(old, now, delay) {
   now.m.forEach((c, place) => {
     if (c < 0 || old.m[place] === c) return;
-    run(ui.cards[place], [{ transform: "perspective(300px) rotateY(-90deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { delay, duration: 260, easing: "ease-out" });
+    motion.run(ui.cards[place], [{ transform: "perspective(300px) rotateY(-90deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { delay, duration: 260, easing: "ease-out" });
   });
 }
 
 /* ---------- thinking ---------- */
 
 function think(minnie) {
-  scores = null;
-  render(minnie);
-  minnie.getSuggestions().then((moves) => {
-    if (!moves) return; // nothing to show, or the table has changed since
+  minnie.suggest((moves) => { // at once with none, then again with some to show
     scores = moves;
     render(minnie);
   });
@@ -424,16 +400,16 @@ function changed(minnie) {
   const isMove = !!before && before === seen, isFill = !!was && !isMove && was !== now && was.state.q === 1 && !now.state.l === !was.state.l && G.sum(was.state.b) === G.sum(now.state.b);
   if (now !== seen) {
     seen = now;
-    stopMoving();
+    motion.stop();
     doing = null;
     picker = null;
   }
   think(minnie);
-  if (calm() || minnie.editing) return;
+  if (Playset.calm() || minnie.editing) return;
   if (isMove && now.state.l) {
     const time = animate(minnie, before);
     turnUp(before.state, now.state, Math.max(0, time - 120));
-    minnie.minMoveTime = (time + 500) / rate(); // MinnieMax's next move waits for this one to play out
+    minnie.minMoveTime = (time + 500) / Playset.speed.rate(); // MinnieMax's next move waits for this one to play out
   } else if (isFill) turnUp(was.state, now.state, 0);
 }
 
@@ -478,7 +454,7 @@ const tapCard = (minnie, c) => {
 };
 
 const openPicker = (minnie, target) => {
-  const dealing = !minnie.editing && current(minnie).state.q === 1;
+  const dealing = isDealing(minnie);
   picker = !dealing && sameGap(picker, target) ? null : target;
   doing = null;
   render(minnie);
@@ -550,14 +526,12 @@ function tapPlayer(minnie, who, el) {
 }
 
 /** Keep the edited table as a new step, so Undo brings back the old one. */
+/** Are cards still being turned over, before anyone can play? */
+const isDealing = (minnie) => !minnie.editing && current(minnie).state.q === 1;
+
 function stopEditing(minnie) {
-  const { state, player } = minnie.editing;
-  const wrong = G.problemWith(state, player);
-  if (wrong && !asItWas(minnie)) return;
   picker = null;
-  if (wrong) return void minnie.cancelEditing();
-  if (JSON.stringify(state) === JSON.stringify(current(minnie).state) && player === current(minnie).player) minnie.cancelEditing();
-  else minnie.stopEditing(G.stateFor(state));
+  minnie.stopEditing(G.stateFor(minnie.editing.state));
 }
 
 build();
@@ -604,14 +578,18 @@ new MinnieMax({
       try { localStorage.setItem(DEAL_KEY, choosing); } catch (e) { /* no storage here */ }
       if (!settle(minnie)) render(minnie);
     });
-    undoEl.addEventListener("click", () => minnie.undo());
-    turnEl.addEventListener("click", () => minnie.switchTurn());
-    editEl.addEventListener("click", () => {
-      stopMoving();
-      doing = null;
-      picker = null;
-      if (minnie.editing) stopEditing(minnie);
-      else minnie.startEditing();
+    editEl.addEventListener("click", motion.stop);
+    tools = MinnieMax.bindTools(minnie, {
+      undo: undoEl, turn: turnEl, edit: editEl,
+      turnText: (player) => `Player ${player}'s turn instead`,
+      canTurn: () => !!minnie.editing || !(isDealing(minnie) || G.isOver(current(minnie).state) || minnie.isDrawByRepetition()),
+      canFinish: () => !G.problemWith(minnie.editing.state, minnie.editing.player),
+      onEdit() {
+        doing = null;
+        picker = null;
+        minnie.startEditing();
+      },
+      onDone: () => stopEditing(minnie),
     });
     window.SplendorApp = {
       minnie, play,
